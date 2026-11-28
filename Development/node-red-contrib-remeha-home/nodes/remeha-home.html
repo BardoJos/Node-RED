@@ -68,16 +68,6 @@ RED.nodes.registerType('remeha-home', {
                 return RED.validators.number()(v) &&
                     Number(v) >= 1;
             }
-        },
-
-        clientId: {
-            value: "6ce007c6-0628-419e-88f4-bee2e6418eec",
-            required: true
-        },
-
-        subscriptionKey: {
-            value: "df605c5470d846fc91e848b1cc653ddf",
-            required: true
         }
     },
 
@@ -329,44 +319,6 @@ RED.nodes.registerType('remeha-home', {
     <p class="form-tips">
         Retrieves energy consumption independently
         from dashboard polling.
-    </p>
-
-    <hr>
-
-    <!-- API -->
-
-    <h3>
-        <i class="fa fa-key"></i>
-        API configuration
-    </h3>
-
-    <div class="form-row">
-
-        <label for="node-input-clientId">
-            Client ID
-        </label>
-
-        <input
-            type="text"
-            id="node-input-clientId">
-
-    </div>
-
-    <div class="form-row">
-
-        <label for="node-input-subscriptionKey">
-            Subscription Key
-        </label>
-
-        <input
-            type="text"
-            id="node-input-subscriptionKey">
-
-    </div>
-
-    <p class="form-tips">
-        Default Remeha API configuration.
-        Change only when using another API application.
     </p>
 
     <hr>

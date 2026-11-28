@@ -11,8 +11,6 @@ const SUBSCRIPTION_KEY =
 class RemehaAPI {
     constructor(auth, config = {}) {
         this.auth = auth;
-        this.subscriptionKey =
-            config.subscriptionKey || SUBSCRIPTION_KEY;
 
         this.refreshPromise = null;
     }
@@ -55,8 +53,7 @@ class RemehaAPI {
             timeout: 30000,
             headers: {
                 Authorization: `Bearer ${token}`,
-                "Ocp-Apim-Subscription-Key":
-                    this.subscriptionKey,
+                "Ocp-Apim-Subscription-Key": SUBSCRIPTION_KEY,
                 "Content-Type": "application/json"
             }
         };

@@ -24,8 +24,6 @@ class RemehaAuth {
         this.email = config.email;
         this.password = config.password;
 
-        this.clientId = config.clientId || CLIENT_ID;
-
         this.token = config.token || null;
 
         this.onToken = config.onToken || (() => {});
@@ -90,7 +88,7 @@ class RemehaAuth {
             {
                 params: {
                     response_type: "code",
-                    client_id: this.clientId,
+                    client_id: CLIENT_ID,
                     redirect_uri: REDIRECT_URI,
                     scope: SCOPE,
                     state,
@@ -212,7 +210,7 @@ class RemehaAuth {
             code,
             redirect_uri: REDIRECT_URI,
             code_verifier: verifier,
-            client_id: this.clientId
+            client_id: CLIENT_ID
         });
     }
 
@@ -292,7 +290,7 @@ class RemehaAuth {
                         grant_type: "refresh_token",
                         refresh_token:
                             this.token.refresh_token,
-                        client_id: this.clientId
+                        client_id: CLIENT_ID
                     });
 
                 } catch (error) {
