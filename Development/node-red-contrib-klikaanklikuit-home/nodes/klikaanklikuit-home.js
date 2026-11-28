@@ -558,7 +558,7 @@ module.exports = function(RED) {
             let id = p.id;
             switch (p.action) {
 
-                case "p1": {
+                case "p1": 
                     const id1 = await findTypeFirst(238);
                     //const devices = dashboard.filter(
                     //    item => item.deviceType === 238
@@ -569,7 +569,10 @@ module.exports = function(RED) {
                     //);
                     const results = await api.getStatus(id1);
                     return results.functions;                    
-                }
+                
+                case "dashboard": {}
+                    await update();
+                    return dashboard;
 
                 case "findtype":
                     return findTypeFirst(id);
@@ -577,9 +580,6 @@ module.exports = function(RED) {
                 case "findtypeall":
                     return findTypeAll(id);
 
-                case "dashboard":
-                    await update();
-                    return dashboard;
 
                 case "pulldevices":
                     return api.pullDevices();
@@ -597,7 +597,7 @@ module.exports = function(RED) {
                     return api.turnOn(id);
 
                 case "dim":
-                    return api.dimn(id, p.dim);
+                    return api.dim(id, p.dim);
 
                 case "zigbeecolor":
                     return api.zigbeeColorTemp(id, p.color);

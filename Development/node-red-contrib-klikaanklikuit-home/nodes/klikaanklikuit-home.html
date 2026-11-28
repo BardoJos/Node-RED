@@ -343,8 +343,8 @@ RED.nodes.registerType("klikaanklikuit-home", {
     </h3>
 
     <ol>
-        <li>Dashboard data</li>
-        <li>Processed sensor data</li>
+        <li>Data</li>
+        <li>Energy data</li>
         <li>Commands and errors</li>
     </ol>
 
@@ -370,16 +370,158 @@ RED.nodes.registerType("klikaanklikuit-home", {
 
     <h3>Outputs</h3>
 
-    <p>In status mode:</p>
-    <ul>
-        <li>msg.payload contains device functions.</li>
-        <li>msg.home_id contains the Home ID.</li>
-        <li>msg.status contains the encrypted status.</li>
-    </ul>
+    <ol>
+        <li>
+            <b>Dashboard</b><br>
+            Original dashboard JSON.
+        </li>
 
-    <p>In command mode:</p>
-    <ul>
-        <li>msg.payload contains the complete hexadecimal command.</li>
-    </ul>
+        <li>
+            <b>Energy</b><br>
+            Energy status.
+        </li>
+
+        <li>
+            <b>Commands / Errors</b><br>
+            Command results and error messages.
+        </li>
+    </ol>
+
+    <hr>
+
+    <h3>Input commands</h3>
+
+    <p>
+        Send a JSON object through msg.payload.
+    </p>
+
+    	<h4>Dashboard</h4>
+	<pre>
+    {
+      "action": "dashboard"
+    }
+    </pre>
+
+	<h4>Get Energy array</h4>
+	<pre>
+    {
+      "action": "p1"
+    }
+    </pre
+<h4>Get Find Type (first one)</h4>
+	<pre>
+    {
+      "action": "findtype"
+      "id": 238
+    }
+	</pre>
+
+	<h4>Get Find Type All</h4>
+	<pre> 
+    {
+      "action": "findtypeall"
+      "id": 238
+    }
+	</pre>
+
+	<h4>Get All devices</h4>
+	<pre>      
+    {
+      "action": "pulldevices"
+    }
+	</pre>
+
+	<h4>Get device Status</h4>
+	<pre>
+    {
+      "action": "devicestatus"
+      "id": 123456
+    }
+	</pre>
+
+	<h4>Check device</h4>
+	<pre> 
+    {
+      "action": "devicecheck"
+      "id": 123456
+    }
+	</pre>
+
+	<h4>Turn device off</h4>
+	<pre> 
+    {
+      "action": "turnoff"
+      "id": 123456
+    }
+	</pre>
+
+	<h4>Turn device on</h4>
+	<pre>  
+    {
+      "action": "turnon"
+      "id": 123456
+    }
+	</pre>
+
+	<h4>Dim device (%)</h4>
+	<pre> 
+    {
+      "action": "dim"
+      "id": 123456
+      "dim": 50
+    }
+	</pre>
+
+	<h4>Set zigbee color</h4>
+	<pre>      
+    {
+      "action": "zigbeecolor"
+      "id": 123456
+      "color": 50
+    }
+	</pre>
+
+	<h4>Set zigbee dim</h4>
+	<pre>      
+    {
+      "action": "zigbeedim"
+      "id": 123456
+      "dim": 50
+    }
+	</pre>
+
+	<h4>Set zigbee switch</h4>
+	<pre> 
+    {
+      "action": "zigbeeswitch"
+      "id": 123456
+      "power": 50
+    }
+	</pre>
+
+	<h4>Set zigbee socket</h4>
+	<pre> 
+    {
+      "action": "zigbeesocket"
+      "id": 123456
+      "power": 50
+    }
+	</pre>
+
+    <hr>
+
+    <h3>Important</h3>
+
+    <p>
+        Zone IDs and appliance IDs must be obtained
+        from the dashboard output.
+    </p>
+
+    <p>
+        Not every Remeha appliance supports every
+        function. API endpoint availability depends
+        on the appliance and firmware.
+    </p>
 
 </script>
+
