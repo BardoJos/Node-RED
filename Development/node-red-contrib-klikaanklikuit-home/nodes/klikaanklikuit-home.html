@@ -1,0 +1,385 @@
+
+<script type="text/javascript">
+
+RED.nodes.registerType('klikaanklikuit-account', {
+    category: 'config',
+
+    defaults: {
+        name: {
+            value: "KlikAanKlikUit Account"
+        }
+    },
+
+    credentials: {
+        email: {
+            type: "text",
+            required: true
+        },
+        password: {
+            type: "password",
+            required: true
+        },
+        mac: {
+            type: "text",
+            required: true
+        },
+        aeskey: {
+            type: "text",
+            required: true
+        },
+        homeid: {
+            type: "text",
+            required: true
+        }
+    },
+
+    label: function() {
+        return this.name || "KlikAanKlikUit Account";
+    }
+});
+
+RED.nodes.registerType("klikaanklikuit-home", {
+    category: "KlikAanKlikUit",
+    color: "#e8c66a",
+    defaults: {
+
+		account: {
+			type: "klikaanklikuit-account",
+			required: true
+		},
+		
+        name: {
+            value: "KlikAanKlikUit Home"
+        },
+
+        pollingEnabled: {
+            value: false
+        },
+
+        pollInterval: {
+            value: 60,
+            required: true,
+            validate: function(v) {
+                return RED.validators.number()(v) &&
+                    Number(v) >= 30;
+            }
+        },
+
+        energyPollingEnabled: {
+            value: false
+        },
+
+        energyInterval: {
+            value: 15,
+            required: true,
+            validate: function(v) {
+                return RED.validators.number()(v) &&
+                    Number(v) >= 1;
+            }
+        }
+    },
+
+    inputs: 1,
+    outputs: 3,
+
+    icon: "font-awesome/fa-thermometer-half",
+
+    label: function() {
+        return this.name || "KlikAanKlikUit Home";
+    },
+
+    paletteLabel: "KlikAanKlikUit Home",
+
+    oneditprepare: function() {
+
+        $("#node-input-pollInterval").typedInput({
+            type: "num",
+            types: ["num"]
+        });
+
+        $("#node-input-energyInterval").typedInput({
+            type: "num",
+            types: ["num"]
+        });
+
+        function updatePolling() {
+
+            const enabled =
+                $("#node-input-pollingEnabled").prop("checked");
+
+            $("#node-input-pollInterval")
+                .prop("disabled", !enabled);
+
+            $("#node-input-pollInterval").typedInput(
+                enabled ? "enable" : "disable"
+            );
+        }
+
+        function updateEnergyPolling() {
+
+            const enabled =
+                $("#node-input-energyPollingEnabled").prop("checked");
+
+            $("#node-input-energyInterval")
+                .prop("disabled", !enabled);
+
+            $("#node-input-energyInterval").typedInput(
+                enabled ? "enable" : "disable"
+            );
+        }
+
+        $("#node-input-pollingEnabled")
+            .on("change", updatePolling);
+
+        $("#node-input-energyPollingEnabled")
+            .on("change", updateEnergyPolling);
+
+        updatePolling();
+        updateEnergyPolling();
+    },
+    oneditsave: function() {
+
+        const pollInterval =
+            Number($("#node-input-pollInterval").val());
+
+        const energyInterval =
+            Number($("#node-input-energyInterval").val());
+
+        if (pollInterval < 30) {
+            RED.notify(
+                "Minimum polling interval is 30 seconds",
+                "error"
+            );
+        }
+
+        if (energyInterval < 1) {
+            RED.notify(
+                "Minimum energy interval is 1 minute",
+                "error"
+            );
+        }
+    }
+
+});
+
+</script>
+
+<script type="text/html" data-template-name="klikaanklikuit-account">
+
+    <div class="form-row">
+        <label for="node-config-input-name">
+            <i class="fa fa-tag"></i> Name
+        </label>
+        <input type="text" id="node-config-input-name">
+    </div>
+
+    <hr>
+
+    <h3>
+        <i class="fa fa-user"></i>
+        KlikAanKlikUit account
+    </h3>
+
+    <div class="form-row">
+        <label for="node-config-input-email">
+            E-mail
+        </label>
+        <input
+            type="text"
+            id="node-config-input-email"
+            autocomplete="username">
+    </div>
+
+    <div class="form-row">
+        <label for="node-config-input-password">
+            Password
+        </label>
+        <input
+            type="password"
+            id="node-config-input-password"
+            autocomplete="new-password">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-mac">
+            MAC address
+        </label>
+        <input type="text" id="node-config-input-mac"
+               autocomplete="new-mac">
+    </div>
+
+    <p class="form-tips">
+        Enter your KlikAanKlikUit Home account credentials.
+        These credentials are stored securely by Node-RED.
+    </p>
+
+</script>
+
+<!-- ==========================================
+     CONFIGURATION
+=========================================== -->
+
+<script type="text/html" data-template-name="klikaanklikuit-home">
+
+    <div class="form-row">
+        <label for="node-input-name">
+            <i class="fa fa-tag"></i> Name
+        </label>
+
+        <input type="text" id="node-input-name">
+    </div>
+
+    <hr>
+
+    <h3>
+        <i class="fa fa-user"></i>
+        KlikAanKlikUit account
+    </h3>
+	
+	<div class="form-row">
+		<label for="node-input-account">
+			<i class="fa fa-user"></i> Account
+		</label>
+		<input type="text" id="node-input-account">
+	</div>
+
+    <p class="form-tips">
+        Enter your KlikAanKlikUit Home account credentials.
+        Authentication tokens are stored by Node-RED.
+    </p>
+    <hr>
+
+    <!-- POLLING -->
+
+    <h3>
+        <i class="fa fa-refresh"></i>
+        Dashboard polling
+    </h3>
+
+    <div class="form-row">
+
+        <label for="node-input-pollingEnabled">
+            Polling
+        </label>
+
+        <input
+            type="checkbox"
+            id="node-input-pollingEnabled"
+            style="display:inline-block;width:auto;vertical-align:top;">
+
+        <span>Activate automatic polling</span>
+
+    </div>
+
+    <div class="form-row">
+
+        <label for="node-input-pollInterval">
+            <i class="fa fa-clock-o"></i>
+            Interval
+        </label>
+
+        <input
+            type="text"
+            id="node-input-pollInterval">
+
+        <span>seconds</span>
+
+    </div>
+
+    <p class="form-tips">
+        Retrieves dashboard and sensor data automatically.
+        Minimum interval: 30 seconds.
+    </p>
+
+    <hr>
+
+    <!-- ENERGY -->
+
+    <h3>
+        <i class="fa fa-bolt"></i>
+        Energy monitoring
+    </h3>
+
+    <div class="form-row">
+
+        <label for="node-input-energyPollingEnabled">
+            Energy polling
+        </label>
+
+        <input
+            type="checkbox"
+            id="node-input-energyPollingEnabled"
+            style="display:inline-block;width:auto;vertical-align:top;">
+
+        <span>Activate automatic energy polling</span>
+
+    </div>
+
+    <div class="form-row">
+
+        <label for="node-input-energyInterval">
+            <i class="fa fa-clock-o"></i>
+            Interval
+        </label>
+
+        <input
+            type="text"
+            id="node-input-energyInterval">
+
+        <span>minutes</span>
+
+    </div>
+
+    <p class="form-tips">
+        Retrieves energy consumption independently
+        from dashboard polling.
+    </p>
+
+    <hr>
+
+    <h3>
+        <i class="fa fa-info-circle"></i>
+        Outputs
+    </h3>
+
+    <ol>
+        <li>Dashboard data</li>
+        <li>Processed sensor data</li>
+        <li>Commands and errors</li>
+    </ol>
+
+</script>
+
+<!-- ==========================================
+     HELP
+=========================================== -->
+
+<script type="text/html" data-help-name="klikaanklikuit-home">
+
+    <p>Combined KlikAanKlikUit Home client.</p>
+
+    <h3>Inputs</h3>
+
+    <dl class="message-properties">
+        <dt>msg.topic <span class="property-type">string</span></dt>
+        <dd>Status or command.</dd>
+
+        <dt>msg.payload <span class="property-type">string</span></dt>
+        <dd>Command data when using command mode.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+
+    <p>In status mode:</p>
+    <ul>
+        <li>msg.payload contains device functions.</li>
+        <li>msg.home_id contains the Home ID.</li>
+        <li>msg.status contains the encrypted status.</li>
+    </ul>
+
+    <p>In command mode:</p>
+    <ul>
+        <li>msg.payload contains the complete hexadecimal command.</li>
+    </ul>
+
+</script>
