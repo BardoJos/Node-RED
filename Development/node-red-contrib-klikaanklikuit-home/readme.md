@@ -50,6 +50,32 @@ Output 2:
       "action": "p1"
     }
 
+Index	Description	                                        Unit / Conversion
+0	    Electricity imported – Tariff 1 (Low / Off-peak)	  Wh (divide by 1000 for kWh)
+1	    Electricity imported – Tariff 2 (High / Normal)	    Wh (divide by 1000 for kWh)
+2	    Electricity exported – Tariff 1 (Low / Off-peak)	  Wh (divide by 1000 for kWh)
+3	    Electricity exported – Tariff 2 (High / Normal)	    Wh (divide by 1000 for kWh)
+4	    Current power import (total consumption)	          Watts (W)
+5	    Current power export (total generation)	            Watts (W)
+6	    Gas meter reading (total consumption)	              dm³ / Liters (divide by 1000 for m³)
+7	    Current / hourly gas consumption	                  dm³ (divide by 1000 for m³)
+8	    Active tariff indicator (1 = low/off-peak, 2 = high/normal)	Tariff code
+9–11	Current power import per phase (L1, L2, L3)	      Watts (W)
+12–14	Current power export per phase (L1, L2, L3)	      Watts (W)
+15–17	Voltage (V) or Current (A) per phase / meter status	V / A (meter-dependent)
+
+
+msg.payload = {
+    electricity_import_low_kwh: arr[0] / 1000,
+    electricity_import_high_kwh: arr[1] / 1000,
+    electricity_export_low_kwh: arr[2] / 1000,
+    electricity_export_high_kwh: arr[3] / 1000,
+    current_power_import_w: arr[4],
+    current_power_export_w: arr[5],
+    gas_total_m3: arr[6] / 1000,
+    active_tariff: arr[8]
+};
+
 ### Get Find Type (first one)
 
     {

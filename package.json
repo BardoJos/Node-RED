@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@googleapis/gmail": "^22.1.0",
+    "node-red-contrib-gmail-config": "file:Development/node-red-contrib-gmail-config",
+    "node-red-contrib-remeha-home": "file:Development/node-red-contrib-remeha-home"
+  }
+}

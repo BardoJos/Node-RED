@@ -841,7 +841,6 @@ module.exports = function(RED) {
         "klikaanklikuit-home",
         KlikAanKlikUitHome
     );
-    
 
     RED.nodes.registerType(
         "klikaanklikuit-command",

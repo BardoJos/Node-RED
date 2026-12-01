@@ -1,7 +1,7 @@
 
 {
   "name": "node-red-contrib-klikaanklikuit-home",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "KlikAanKlikUit Home and Command nodes for Node-RED",
   "main": "nodes/klikaanklikuit-home.js",
   "keywords": [
@@ -17,8 +17,7 @@
   },
   "node-red": {
     "nodes": {
-      "klikaanklikuit-home": "nodes/klikaanklikuit-home.js",
-      "klikaanklikuit-command": "nodes/klikaanklikuit-home.js"
+      "klikaanklikuit-home": "nodes/klikaanklikuit-home.js"
     }
   },
   "scripts": {
