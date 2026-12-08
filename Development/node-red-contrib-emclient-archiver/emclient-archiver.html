@@ -1,0 +1,165 @@
+
+<script type="text/javascript">
+
+RED.nodes.registerType('emclient-archiver', {
+    category: 'storage',
+    color: '#D8BFD8',
+    defaults: {
+        name: {
+            value: ''
+        },
+        source: {
+            value: '?:\\eM Client\\Local Folders',
+            required: true
+        },
+        destination: {
+            value: '?:\\eM Client Archive',
+            required: true
+        },
+        workDir: {
+            value: '?:\\Temp',
+            required: true
+        },
+        mode: {
+            value: 'test',
+            required: true
+        },
+        pollSeconds: {
+            value: 300
+        },
+        testIds: {
+            value: '83,169,233'
+        },
+        limit: {
+            value: ''
+        }
+    },
+    inputs: 1,
+    outputs: 3,
+    outputLabels: [
+        'Dashboard data',
+        'Processed data',
+        'Commands and errors'
+    ],
+    icon: 'font-awesome/fa-archive',
+    label: function () {
+        return this.name || 'eM Client Archiver';
+    }
+});
+
+</script>
+
+<script type="text/html" data-template-name="emclient-archiver">
+
+    <div class="form-row">
+        <label for="node-input-name">
+            <i class="fa fa-tag"></i> Name
+        </label>
+        <input type="text" id="node-input-name">
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+        <label for="node-input-source">
+            <i class="fa fa-folder-open"></i> Source folder
+        </label>
+        <input type="text" id="node-input-source">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-destination">
+            <i class="fa fa-archive"></i> Destination folder
+        </label>
+        <input type="text" id="node-input-destination">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-workDir">
+            <i class="fa fa-database"></i> Work directory
+        </label>
+        <input type="text" id="node-input-workDir">
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+        <label for="node-input-mode">
+            <i class="fa fa-cog"></i> Mode
+        </label>
+        <select id="node-input-mode">
+            <option value="test">Test - checking</option>
+            <option value="run">Run - fully export</option>
+            <option value="watch">Watch - periodic checks</option>
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-pollSeconds">
+            <i class="fa fa-clock-o"></i> Poll Interval (seconds)
+        </label>
+        <input type="number" id="node-input-pollSeconds"
+               min="10" step="1">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-testIds">
+            <i class="fa fa-envelope"></i> Testmessage-ID's
+        </label>
+        <input type="text" id="node-input-testIds">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-limit">
+            <i class="fa fa-list-ol"></i> Limit
+        </label>
+        <input type="number" id="node-input-limit"
+               min="0" step="1">
+    </div>
+
+    <hr>
+
+    <div class="form-tips">
+        <b>Note:</b> The eM Client databases are exclusively read-only opened.<br>Test mode does not write email files.<br>The workbook contains only the status and log files.
+    </div>
+
+    <hr>
+
+    <h3>
+        <i class="fa fa-info-circle"></i>
+        Outputs
+    </h3>
+
+    <ol>
+        <li>Dashboard data</li>
+        <li>Processed data</li>
+        <li>Commands and errors</li>
+    </ol>
+
+</script>
+
+<script type="text/html" data-help-name="emclient-archiver">
+
+    <p>
+        Exports eM Client Local Folders to an archive while preserving the original MIME content.
+    </p>
+
+    <h3>Inputs</h3>
+    <p>
+        An incoming message starts an export cycle. The contents of msg.payload are not used.
+    </p>
+
+    <h3>Modi</h3>
+    <ul>
+        <li><b>Test:</b> checks selected messages.</li>
+        <li><b>Run:</b> exports new messages.</li>
+        <li><b>Watch:</b> performs periodic checks.</li>
+    </ul>
+
+    <h3>Outputs</h3>
+    <p>
+        Sends a summary to the output.
+        Details also appear in the Node-RED logging.
+    </p>
+
+</script>
