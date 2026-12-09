@@ -1,0 +1,181 @@
+
+<script type="text/javascript">
+RED.nodes.registerType("eml-pdf", {
+    category: "function",
+    color: "#D8E9F5",
+
+    defaults: {
+        name: {
+            value: "EML to PDF"
+        },
+        sourceDir: {
+            value: "C:\\EML\\Inbox",
+            required: true
+        },
+        outputDir: {
+            value: "C:\\PDF\\Inbox",
+            required: true
+        },
+        interval: {
+            value: 86400,
+            required: true,
+            validate: RED.validators.number()
+        },
+        startOnDeploy: {
+            value: true
+        },
+        stableMs: {
+            value: 3000,
+            required: true,
+            validate: RED.validators.number()
+        },
+        maxBatch: {
+            value: 0,
+            required: true,
+            validate: RED.validators.number()
+        },
+        pageFormat: {
+            value: "A4"
+        }
+    },
+
+    inputs: 1,
+    outputs: 3,
+
+    icon: "font-awesome/fa-file-pdf-o",
+
+    label: function () {
+        return this.name || "EML to PDF";
+    },
+
+    inputLabels: "Control",
+    outputLabels: [
+        "Dashboard",
+        "Data",
+        "Errors"
+    ],
+
+    paletteLabel: "EML to PDF",
+
+    oneditprepare: function () {
+        $("#node-input-interval").typedInput({
+            type: "num",
+            types: ["num"],
+            typeField: "#node-input-interval-type"
+        });
+    }
+});
+</script>
+
+<script type="text/html" data-template-name="eml-pdf">
+
+    <div class="form-row">
+        <label for="node-input-name">
+            <i class="fa fa-tag"></i> Naam
+        </label>
+        <input type="text" id="node-input-name">
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+        <label for="node-input-sourceDir">
+            <i class="fa fa-folder-open"></i> Bronmap
+        </label>
+        <input type="text" id="node-input-sourceDir">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-outputDir">
+            <i class="fa fa-folder"></i> Doelmap
+        </label>
+        <input type="text" id="node-input-outputDir">
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+        <label for="node-input-interval">
+            <i class="fa fa-clock-o"></i> Scaninterval
+        </label>
+        <input type="text" id="node-input-interval"
+               style="width: 120px;">
+        <span>seconden</span>
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-startOnDeploy">
+            <i class="fa fa-play"></i> Automatisch starten
+        </label>
+        <input type="checkbox" id="node-input-startOnDeploy"
+               style="width:auto;">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-stableMs">
+            <i class="fa fa-hourglass"></i> Bestand rusttijd
+        </label>
+        <input type="number" id="node-input-stableMs"
+               style="width:120px;">
+        <span>milliseconden</span>
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-maxBatch">
+            <i class="fa fa-tasks"></i> Max. batch
+        </label>
+        <input type="number" id="node-input-maxBatch"
+               style="width:120px;">
+        <span>0 = onbeperkt</span>
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+        <label for="node-input-pageFormat">
+            <i class="fa fa-file-pdf-o"></i> PDF-formaat
+        </label>
+        <select id="node-input-pageFormat">
+            <option value="A4">A4</option>
+            <option value="A3">A3</option>
+            <option value="Letter">Letter</option>
+            <option value="Legal">Legal</option>
+        </select>
+    </div>
+
+</script>
+
+<script type="text/html" data-help-name="eml-pdf">
+    <p>
+        Converteert EML-bestanden automatisch naar PDF
+        met behulp van lokale Chromium.
+    </p>
+
+    <h3>Ingang</h3>
+
+    <dl class="message-properties">
+        <dt>msg.payload</dt>
+        <dd>start, stop, pause, resume, scan of status</dd>
+    </dl>
+
+    <h3>Uitgangen</h3>
+
+    <ol>
+        <li>Dashboard: voortgang en status</li>
+        <li>Data: succesvol geconverteerde e-mails</li>
+        <li>Errors: fouten en waarschuwingen</li>
+    </ol>
+
+    <h3>Functionaliteit</h3>
+
+    <ul>
+        <li>Recursief zoeken naar EML-bestanden</li>
+        <li>Automatische timer</li>
+        <li>Batchverwerking</li>
+        <li>HTML en inline afbeeldingen</li>
+        <li>Afbeeldingsbijlagen</li>
+        <li>PDF-bijlagen samenvoegen</li>
+        <li>Overige bijlagen opslaan</li>
+        <li>Start, stop, pause en resume</li>
+    </ul>
+</script>

@@ -1,0 +1,25 @@
+{
+  "name": "node-red-contrib-eml-pdf",
+  "version": "1.0.0",
+  "description": "Node-RED EML to PDF converter for Windows",
+  "main": "eml-pdf.js",
+  "scripts": {},
+  "keywords": [
+    "node-red",
+    "eml",
+    "email",
+    "pdf"
+  ],
+  "author": "",
+  "license": "MIT",
+  "node-red": {
+    "nodes": {
+      "eml-pdf": "eml-pdf.js"
+    }
+  },
+  "dependencies": {
+    "mailparser": "^3.15.2",
+    "pdf-lib": "^1.17.1",
+    "playwright": "^1.65.2"
+  }
+}

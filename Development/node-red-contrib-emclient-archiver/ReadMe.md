@@ -75,7 +75,7 @@ Source:
 x:\eM Client\Local Folders
 
 Destination:
-x:\eM Client Archief
+x:\eM Client Archive
 
 Working directory:
 x:\Temp

@@ -5,6 +5,7 @@ const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { TextDecoder } = require('util');
 
 const DEFAULT_TEST_IDS = [83, 169, 233];
 
@@ -765,6 +766,44 @@ function messageTimestamp(row, parsed) {
 // OUTPUT PATH
 // ============================================================
 
+
+function decodeMimeHeader(value) {
+    if (!value) return '';
+
+    return String(value).replace(
+        /=\?([^?]+)\?([bq])\?([^?]*)\?=/gi,
+        (match, charset, encoding, encodedText) => {
+            try {
+                let bytes;
+
+                if (encoding.toLowerCase() === 'b') {
+                    bytes = Buffer.from(encodedText, 'base64');
+                } else {
+                    const decoded = encodedText
+                        .replace(/_/g, ' ')
+                        .replace(/=([0-9a-f]{2})/gi, (_, hex) =>
+                            String.fromCharCode(parseInt(hex, 16))
+                        );
+
+                    bytes = Buffer.from(decoded, 'latin1');
+                }
+
+                return new TextDecoder(charset).decode(bytes);
+            } catch (err) {
+                return match;
+            }
+        }
+    ).replace(/(\?=)\s+(=\?)/g, '$1$2');
+}
+
+function safeFilename(value) {
+    return String(value || 'No subject')
+        .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+        .replace(/[. ]+$/g, '')
+        .trim()
+        .slice(0, 150) || 'No subject';
+}
+
 function outputPath(
     row,
     parsed,
@@ -782,13 +821,6 @@ function outputPath(
     const pad = (value, length = 2) =>
         String(value).padStart(length, '0');
 
-    //const timestamp =
-    //    `${date.getFullYear()}-` +
-    //    `${pad(date.getMonth() + 1)}-` +
-    //    `${pad(date.getDate())}_` +
-    //    `${pad(date.getHours())}-` +
-    //    `${pad(date.getMinutes())}-` +
-    //    `${pad(date.getSeconds())}`;
     const timestamp =
         `${date.getFullYear()}-` +
         `${pad(date.getMonth() + 1)}-` +
@@ -796,19 +828,16 @@ function outputPath(
         `${pad(date.getHours())}-` +
         `${pad(date.getMinutes())}-` +
         `${pad(date.getSeconds())}`;
-
-    const subject = safeComponent(
-        getHeaderValue(
-            Buffer.from(parsed.header, 'latin1'),
-            'Subject'
-        ) || '',
-        90
+    const subjectHeader = getHeaderValue(
+        Buffer.from(parsed.header, 'latin1'),
+        'Subject'
     );
 
+    const subject = decodeMimeHeader(subjectHeader);
     const filename =
         `${timestamp} ` +
-        `${String(row.id).padStart(8, '0')} ` +
-        `${subject}.eml`;
+        `${String(row.id).padStart(8, '0')} ` + safeFilename(subject) + 
+        `.eml`;
 
     const root = path.resolve(destination);
 

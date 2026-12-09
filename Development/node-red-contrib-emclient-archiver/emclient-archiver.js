@@ -121,15 +121,7 @@ module.exports = function (RED) {
                     {
                         onDashboard: sendDashboard,
                         onProcessed: sendProcessed,
-                        onCommand: sendCommand,
-
-                        onStatus: function (status) {
-                            node.status({
-                                fill: 'blue',
-                                shape: 'dot',
-                                text: status
-                            });
-                        }
+                        onCommand: sendCommand
                     }
                 );
 
