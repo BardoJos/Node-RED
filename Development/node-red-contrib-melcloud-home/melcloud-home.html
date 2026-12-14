@@ -1,0 +1,299 @@
+<script type="text/javascript">
+"use strict";
+
+RED.nodes.registerType("melcloud-home-account", {
+    category: "config",
+    defaults: {
+        name: { value: "MELCloud Home Account" }
+    },
+    credentials: {
+        username: { type: "text", required: true },
+        password: { type: "password", required: true },
+        tokens: { type: "password" }
+    },
+    label: function () {
+        return this.name || "MELCloud Home Account";
+    }
+});
+
+RED.nodes.registerType("melcloud-device-key", {
+    category: "config",
+
+    defaults: {
+        name: {
+            value: "",
+            required: true
+        },
+        deviceKey: {
+            value: "",
+            required: true
+        },
+        deviceId: {
+            value: "",
+            required: true
+        }
+    },
+
+    label: function () {
+        return this.name || this.deviceKey || "MELCloud Device Key";
+    }
+});
+
+RED.nodes.registerType("melcloud-home", {
+    category: "MELCloud",
+    color: "#62B3D9",
+    defaults: {
+        name: { value: "MELCloud Home" },
+        account: {
+            value: "",
+            type: "melcloud-home-account",
+            required: true
+        },
+        action: { value: "list" },
+        deviceKey: {
+            value: "",
+            type: "melcloud-device-key",
+            required: false
+        },
+        action: { value: "list" },
+        controlPowerEnabled: { value: false },
+        controlPower: { value: true },
+        controlTemperatureEnabled: { value: false },
+        controlTemperature: { value: 20 },
+        controlModeEnabled: { value: false },
+        controlMode: { value: "Heat" },
+        controlFanEnabled: { value: false },
+        controlFan: { value: "Auto" },
+        controlHorizontalVaneEnabled: { value: false },
+        controlHorizontalVane: { value: "Auto" },
+        controlVerticalVaneEnabled: { value: false },
+        controlVerticalVane: { value: "Auto" },
+        verifyAfterControl: { value: false }
+    },
+    inputs: 1,
+    outputs: 3,
+    outputLabels: ["Error", "Dashboard", "Data"],
+    icon: "font-awesome/fa-snowflake-o",
+    paletteLabel: "MELCloud Home",
+    label: function () {
+        return this.name || "MELCloud Home";
+    },
+    oneditprepare: function () {
+        const updateDeviceVisibility = () => {
+            const action = $("#node-input-action").val();
+            const needsDevice = action === "status" || action === "control";
+            $("#melcloud-device-row").toggle(needsDevice);
+            $("#melcloud-control-settings").toggle(action === "control");
+        };
+
+        $("#node-input-action")
+            .off("change.melcloud")
+            .on("change.melcloud", updateDeviceVisibility);
+
+        updateDeviceVisibility();
+
+        // Device UUIDs are deliberately loaded server-side from melcloud-private.json.
+    }
+});
+</script>
+
+<script type="text/html" data-template-name="melcloud-home-account">
+    <div class="form-row">
+        <label for="node-config-input-name">
+            <i class="fa fa-tag"></i> Name
+        </label>
+        <input type="text" id="node-config-input-name"
+               placeholder="MELCloud Home Account">
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+        <label for="node-config-input-username">
+            <i class="fa fa-user"></i> E-mail
+        </label>
+        <input type="text" id="node-config-input-username"
+               autocomplete="username" required>
+    </div>
+
+    <div class="form-row">
+        <label for="node-config-input-password">
+            <i class="fa fa-lock"></i> Password
+        </label>
+        <input type="password" id="node-config-input-password"
+               autocomplete="new-password" required>
+    </div>
+
+    <div class="form-tips">
+        <p>Credentials are stored by Node-RED's credential system.</p>
+        <p>Access tokens are managed automatically. Do not enter tokens manually.</p>
+    </div>
+</script>
+
+<script type="text/html" data-help-name="melcloud-home-account">
+    <p>Shared MELCloud Home account configuration.</p>
+    <p>Multiple MELCloud Home nodes can use the same account.</p>
+    <p>Your username and password are stored as Node-RED credentials.</p>
+</script>
+
+<script type="text/html" data-template-name="melcloud-home">
+    <div class="form-row">
+        <label for="node-input-name">
+            <i class="fa fa-tag"></i> Name
+        </label>
+        <input type="text" id="node-input-name" placeholder="MELCloud Home">
+    </div>
+
+    <div class="form-row">
+        <label for="node-input-account">
+            <i class="fa fa-user"></i> Account
+        </label>
+        <input type="text" id="node-input-account">
+    </div>
+
+    <hr>
+
+    <div class="form-row">
+        <label for="node-input-action">
+            <i class="fa fa-list"></i> Action
+        </label>
+        <select id="node-input-action">
+            <option value="list">List devices</option>
+            <option value="status">Get status</option>
+            <option value="control">Control device</option>
+            <option value="refresh">Refresh token</option>
+            <option value="connection">Connection test</option>
+        </select>
+    </div>
+
+    <div class="form-row" id="melcloud-device-row">
+        <label for="node-input-deviceKey">
+            <i class="fa fa-key"></i> Device Key
+        </label>
+        <input type="text" id="node-input-deviceKey">
+    </div>
+
+    <div id="melcloud-control-settings">
+        <hr>
+        <h3>Control settings</h3>
+        <p class="form-tips">Enable only the settings this node should send. Disabled settings are left unchanged.</p>
+        <div class="form-row">
+            <label for="node-input-verifyAfterControl">Verify after control</label>
+            <input type="checkbox" id="node-input-verifyAfterControl" style="display:inline-block;width:auto;vertical-align:middle;">
+            <span>Read device status after sending the command</span>
+        </div>
+
+        <div class="form-row">
+            <label for="node-input-controlPowerEnabled">Power</label>
+            <input type="checkbox" id="node-input-controlPowerEnabled" style="display:inline-block;width:auto;vertical-align:middle;">
+            <select id="node-input-controlPower" style="width:150px;margin-left:12px;">
+                <option value="true">On</option><option value="false">Off</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="node-input-controlTemperatureEnabled">Temperature</label>
+            <input type="checkbox" id="node-input-controlTemperatureEnabled" style="display:inline-block;width:auto;vertical-align:middle;">
+            <input type="number" id="node-input-controlTemperature" min="10" max="31" step="0.5" style="width:100px;">
+            <span>°C</span>
+        </div>
+        <div class="form-row">
+            <label for="node-input-controlModeEnabled">Mode</label>
+            <input type="checkbox" id="node-input-controlModeEnabled" style="display:inline-block;width:auto;vertical-align:middle;">
+            <select id="node-input-controlMode" style="width:180px;">
+                <option value="Heat">Heat</option><option value="Cool">Cool</option><option value="Auto">Auto</option><option value="Dry">Dry</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="node-input-controlFanEnabled">Fan speed</label>
+            <input type="checkbox" id="node-input-controlFanEnabled" style="display:inline-block;width:auto;vertical-align:middle;">
+            <select id="node-input-controlFan" style="width:180px;">
+                <option value="Auto">Auto</option><option value="One">1</option><option value="Two">2</option><option value="Three">3</option><option value="Four">4</option><option value="Five">5</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="node-input-controlHorizontalVaneEnabled">Horizontal vane</label>
+            <input type="checkbox" id="node-input-controlHorizontalVaneEnabled" style="display:inline-block;width:auto;vertical-align:middle;">
+            <input type="text" id="node-input-controlHorizontalVane" placeholder="e.g. Auto or Swing" style="width:180px;">
+        </div>
+        <div class="form-row">
+            <label for="node-input-controlVerticalVaneEnabled">Vertical vane</label>
+            <input type="checkbox" id="node-input-controlVerticalVaneEnabled" style="display:inline-block;width:auto;vertical-align:middle;">
+            <input type="text" id="node-input-controlVerticalVane" placeholder="e.g. Auto or Swing" style="width:180px;">
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="form-tips">
+        <p><b>Output 1:</b> Errors</p>
+        <p><b>Output 2:</b> Connection and dashboard status</p>
+        <p><b>Output 3:</b> Requested device data or operation result</p>
+        <p>For status and control actions, enter a private device key (e.g. <code>kamer</code>) or supply <code>msg.deviceKey</code>.</p>
+        <p>In Control mode, enable only the settings to send. Values in <code>msg.payload</code> override configured values.</p>
+        <p>Optional read-back verification can be enabled in the editor or per message with <code>msg.verify = true</code>. A mismatch can mean the unit has not updated yet.</p>
+    </div>
+</script>
+
+<script type="text/html" data-help-name="melcloud-home">
+    <p>MELCloud Home integration for Mitsubishi Electric air conditioners.</p>
+
+    <h3>Actions</h3>
+    <ul>
+        <li><b>list</b> – Retrieve available ATA devices.</li>
+        <li><b>status</b> – Retrieve the status of one device.</li>
+        <li><b>control</b> – Send control values to one device.</li>
+        <li><b>refresh</b> – Refresh the authentication token.</li>
+        <li><b>connection</b> – Test the MELCloud connection.</li>
+    </ul>
+
+    <h3>Input properties</h3>
+    <ul>
+        <li><code>msg.action</code> – Optional action override.</li>
+        <li><code>msg.deviceKey</code> or <code>msg.device</code> – Private device key (e.g. <code>kamer</code>).</li>
+        <li><code>msg.deviceId</code> – Optional direct ID override; avoid storing this in shareable flows.</li>
+        <li><code>msg.payload.values</code> – Values for the control action. Alternatively, pass values directly in <code>msg.payload</code>.</li>
+        <li>Control fields: <code>power</code>, <code>operationMode</code>, <code>setTemperature</code>, <code>setFanSpeed</code>, <code>vaneHorizontalDirection</code>, <code>vaneVerticalDirection</code>.</li>
+    </ul>
+
+    <h3>Outputs</h3>
+    <ol>
+        <li>Error message (also reported to the Catch node).</li>
+        <li>Dashboard and connection status.</li>
+        <li>Action result.</li>
+    </ol>
+</script>
+
+<script type="text/html" data-template-name="melcloud-device-key">
+
+    <div class="form-row">
+        <label for="node-config-input-name">
+            <i class="fa fa-tag"></i> Name
+        </label>
+        <input type="text"
+               id="node-config-input-name"
+               placeholder="Woonkamer">
+    </div>
+
+    <div class="form-row">
+        <label for="node-config-input-deviceKey">
+            <i class="fa fa-key"></i> Device Key
+        </label>
+        <input type="text"
+               id="node-config-input-deviceKey"
+               placeholder="woonkamer">
+    </div>
+
+    <div class="form-row">
+        <label for="node-config-input-deviceId">
+            <i class="fa fa-hashtag"></i> MELCloud Device ID
+        </label>
+        <input type="text"
+               id="node-config-input-deviceId"
+               placeholder="12345678">
+    </div>
+
+    <div class="form-tips">
+        <p>Configure a friendly name, private device key and MELCloud device ID.</p>
+    </div>
+
+</script>
